@@ -28,6 +28,28 @@ src="https://www.facebook.com/tr?id=1097671867689796&ev=PageView&noscript=1"
 <!-- ===== End Meta Pixel Code ===== -->
 
 <!-- ===== Utmify · captura de UTMs (Hotmart) ===== -->
+<!-- Conservar el SCK recibido de Hotmart antes de cargar UTMify. -->
+<script>
+(function () {
+  try {
+    var url = new URL(window.location.href);
+    var sck = url.searchParams.get('sck');
+    if (!sck || !sck.trim() || /^(null|undefined)$/i.test(sck.trim())) return;
+    // Evita que UTMify reemplace el SCK por datos locales de otra visita.
+    document.currentScript.setAttribute('data-utmify-prevent-xcod-sck', '');
+    if (url.searchParams.getAll('xcod').some(function (v) { return v.trim(); })) return;
+    // Mantener intactos los demás parámetros y el fragmento de la sesión.
+    var query = url.search.slice(1).split('&').filter(function (part) {
+      return !new URLSearchParams(part).has('xcod');
+    });
+    query.push('xcod=' + encodeURIComponent(sck));
+    url.search = '?' + query.join('&');
+    history.replaceState(history.state, '', url.href);
+  } catch (error) {
+    // El pago debe poder continuar aunque el navegador bloquee replaceState.
+  }
+})();
+</script>
 <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
 <!-- ===== End Utmify UTMs ===== -->
 
